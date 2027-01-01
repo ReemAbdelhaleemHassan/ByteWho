@@ -1,0 +1,11 @@
+# Keep local dependencies, exports and private test data out of Git.
+node_modules/
+.env*
+*.json
+*.key
+*.pem
+*.har
+*.log
+*.png
+*.jpg
+*.zip

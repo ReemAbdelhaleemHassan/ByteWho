@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+ <meta content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'" http-equiv="Content-Security-Policy"/>
+ <meta charset="utf-8"/>
+ <meta content="width=device-width,initial-scale=1" name="viewport"/>
+ <title>
+  ByteWho · تجربة متابعة الإنترنت
+ </title>
+ <style>
+  /* Layout, controls, usage bars and narrow-screen overrides. All fonts are local. */
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: auto;
+    padding: 22px;
+    max-width: 1060px;
+    background: #f4f6fb;
+    color: #162748;
+    font: 16px/1.7 'Segoe UI', Tahoma
+}
+
+header,
+.row,
+nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap
+}
+
+header {
+    margin-bottom: 26px
+}
+
+header b {
+    font-size: 25px
+}
+
+header span {
+    color: #994916;
+    background: #ffebd4;
+    padding: 4px 12px;
+    border-radius: 14px;
+    font-size: 14px
+}
+
+nav {
+    justify-content: start;
+    border-bottom: 1px solid #d8dfee;
+    margin-bottom: 22px
+}
+
+button,
+input,
+select {
+    font: inherit;
+    border: 1px solid #d5dceb;
+    color: inherit;
+    background: white;
+    border-radius: 12px;
+    padding: 8px 14px;
+    max-width: 100%
+}
+
+button {
+    cursor: pointer
+}
+
+nav button {
+    background: none;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    border-radius: 0
+}
+
+nav button.active {
+    color: #106e63;
+    border-color: #138678;
+    font-weight: bold
+}
+
+article,
+aside {
+    padding: 24px;
+    border: 1px solid #e1e6f1;
+    border-radius: 22px;
+    background: white;
+    margin-bottom: 16px
+}
+
+aside {
+    background: linear-gradient(118deg, #114f58, #142445);
+    color: white
+}
+
+small,
+p {
+    color: #546380
+}
+
+aside small {
+    color: #c2e5eb
+}
+
+h1,
+h2,
+p {
+    margin: 4px 0 10px
+}
+
+h1 {
+    font-size: clamp(32px, 5vw, 50px);
+    line-height: 1.3
+}
+
+h2 {
+    font-size: 20px
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1.65fr 1fr;
+    gap: 18px
+}
+
+.device {
+    padding: 14px 0;
+    border-bottom: 1px solid #e9edf5
+}
+
+.track {
+    height: 9px;
+    border-radius: 12px;
+    margin: 10px 0;
+    background: #eef2f6
+}
+
+.track div {
+    height: 100%;
+    border-radius: 12px;
+    background: #108878
+}
+
+aside .track {
+    background: #ffffff30
+}
+
+aside .track div {
+    background: #51debc
+}
+
+.action {
+    background: #106e63;
+    color: white;
+    border: 0
+}
+
+label {
+    display: block;
+    margin-bottom: 12px
+}
+
+input,
+select {
+    display: block;
+    width: 100%;
+    margin-top: 4px
+}
+
+output {
+    display: block;
+    margin-top: 12px;
+    color: #106e63
+}
+
+svg {
+    vertical-align: middle
+}
+
+details {
+    padding: 12px 0
+}
+
+summary {
+    cursor: pointer
+}
+
+bdi {
+    font-variant-numeric: tabular-nums
+}
+
+a {
+    color: #136a65
+}
+
+@media(max-width:720px) {
+    .grid {
+        display: block
+    }
+
+    body {
+        padding: 13px
+    }
+
+    article,
+    aside {
+        padding: 17px
+    }
+
+    nav {
+        gap: 0
+    }
+
+    nav button {
+        padding: 8px 9px;
+        font-size: 14px
+    }
+}
+ </style>
+ <!-- Identify the simulation before presenting any measurements. -->
+ <header>
+  <b>
+   <svg fill="none" height="38" stroke="#11786d" stroke-linecap="round" stroke-width="4" viewbox="0 0 40 40" width="38">
+    <path d="M4 17Q20 1 36 17M10 23Q20 13 30 23M17 30Q20 27 23 30">
+    </path>
+   </svg>
+   ByteWho
+  </b>
+  <span>
+   نموذج تجريبي · بيانات افتراضية
+  </span>
+ </header>
+ <!-- Switch views without leaving the offline page. -->
+ <nav>
+  <button class="active">
+   الاستهلاك
+  </button>
+  <button>
+   طلب دعم راوتر
+  </button>
+  <button>
+   التوافق
+  </button>
+ </nav>
+ <!-- Edit a device nickname and an optional household group. -->
+ <dialog id="editor" style="border:0;border-radius:20px;color:#162748;width:min(92%,410px)">
+  <form id="rename">
+   <h2>
+    ده جهاز مين؟
+   </h2>
+   <label>
+    اسم الجهاز
+    <input id="nickname" maxlength="36" placeholder="لابتوب الشغل" required=""/>
+   </label>
+   <label>
+    صاحبه أو المجموعة
+    <input id="owner" maxlength="28" placeholder="شخص أو البيت"/>
+   </label>
+   <button class="action">
+    حفظ
+   </button>
+   <button onclick="document.querySelector('dialog').close()" type="button">
+    إلغاء
+   </button>
+  </form>
+ </dialog>
+ <main>
+  <!-- Show totals, per-device usage and the reset example. -->
+  <section>
+   <aside>
+    <div class="row">
+     <div>
+      إجمالي الأجهزة في المثال
+      <h1>
+       <bdi id="sum">
+       </bdi>
+      </h1>
+     </div>
+     <div>
+      <button id="advance">
+       محاكاة قراءة تالية
+      </button>
+     </div>
+    </div>
+    <small id="moment">
+    </small>
+   </aside>
+   <div class="grid">
+    <article>
+     <div class="row">
+      <h2>
+       مين استهلك أكتر؟
+      </h2>
+      <button id="mode">
+       عرض الزيادة فقط
+      </button>
+     </div>
+     <div id="devices">
+     </div>
+     <h2 style="margin-top:18px">
+      استهلاك كل شخص
+     </h2>
+     <div id="people">
+     </div>
+     <small>
+      اضغط على اسم الجهاز عشان تسمّيه وتختار صاحبه. الأسماء محفوظة في المتصفح ده بس.
+     </small>
+    </article>
+    <div>
+     <article>
+      <h2>
+       مصدر البيانات
+      </h2>
+      <bdi>
+       راوتر افتراضي
+      </bdi>
+      <p>
+       نحاكي عدّاد Traffic Usage لكل جهاز. العداد ممكن يشمل حركة داخل البيت، وأرقامه ممكن تختلف عن فاتورة الشركة.
+      </p>
+      <small>
+       المثال لا يتصل بشبكتك. العداد المباشر قياس من الراوتر، وأي تقدير لازم يظهر منفصل.
+      </small>
+     </article>
+     <article>
+      <h2>
+       لو الراوتر فصل؟
+      </h2>
+      <p>
+       لو العداد رجع لرقم أصغر بنعلّم الفترة للمراجعة، ونحسب الرقم الجديد كحد أدنى.
+      </p>
+      <button id="reset">
+       محاكاة تصفير عدّاد التلفزيون
+      </button>
+      <output id="notice">
+      </output>
+     </article>
+    </div>
+   </div>
+  </section>
+  <!-- Collect public model information for an optional local export. -->
+  <section hidden="">
+   <div class="grid">
+    <article>
+     <h2>
+      راوترك مش موجود؟
+     </h2>
+     <p>
+      الملف بيوصف إمكانيات الموديل للمطوّر. مفيش تسجيل دخول أو رفع بيانات.
+     </p>
+     <datalist id="brands">
+      <option>
+       Huawei
+      </option>
+      <option>
+       ZTE
+      </option>
+      <option>
+       TP-Link
+      </option>
+      <option>
+       Nokia
+      </option>
+      <option>
+       D-Link
+      </option>
+     </datalist>
+     <form id="profile">
+      <label>
+       الشركة المصنّعة
+       <input list="brands" maxlength="50" name="brand" placeholder="الشركة" required=""/>
+      </label>
+      <label>
+       الموديل
+       <input maxlength="60" name="model" placeholder="Example X1" required=""/>
+      </label>
+      <label>
+       شركة الإنترنت في مصر
+       <select name="isp">
+        <option>
+         WE
+        </option>
+        <option>
+         Orange Egypt
+        </option>
+        <option>
+         Vodafone Egypt
+        </option>
+        <option>
+         e&amp; Egypt
+        </option>
+        <option>
+         أخرى
+        </option>
+       </select>
+      </label>
+      <label>
+       إصدار الجهاز والبرنامج الداخلي
+       <input maxlength="70" name="version" placeholder="V1 · Firmware version"/>
+      </label>
+      <label>
+       مسار صفحة الإحصائيات
+       <input dir="ltr" maxlength="110" name="menu" placeholder="Statistics"/>
+      </label>
+      <label>
+       المتاح لكل جهاز
+       <select name="counter">
+        <option value="bytes">
+         استهلاك بالبايت أو الميجا
+        </option>
+        <option value="packets">
+         عدد الحزم فقط
+        </option>
+        <option value="rate">
+         السرعة الحالية فقط
+        </option>
+        <option value="none">
+         أسماء الأجهزة فقط
+        </option>
+       </select>
+      </label>
+      <output id="verdict">
+      </output>
+      <br/>
+      <button class="action">
+       تجهيز طلب الدعم JSON
+      </button>
+     </form>
+    </article>
+    <article>
+     <h2>
+      قبل ما تشارك الطلب
+     </h2>
+     <p>
+      الملف بيتحفظ عندك فقط. راجع بياناته قبل المشاركة. في الطلب العام اكتب الموديل والإصدار ونوع العداد فقط. متحطش صور في بلاغ عام.
+     </p>
+     <p>
+      غطّي أسماء الشبكات والأجهزة، وكل العناوين والأرقام التسلسلية وكلمات السر وأكواد QR. بلاش ملفات نسخ إعدادات الراوتر.
+     </p>
+     <p>
+      بعدها نختبر طريقة الدخول والقراءة على جهاز بإذن صاحبه قبل إعلان الدعم.
+     </p>
+    </article>
+   </div>
+  </section>
+  <!-- Keep future platform plans separate from current functionality. -->
+  <section hidden="">
+   <article>
+    <h2>
+     خطة التشغيل المقترحة
+    </h2>
+    <p>
+     النموذج الحالي للعرض والتجربة فقط. القائمة دي بتوضح اللي لسه هنبنيه.
+    </p>
+    <div id="targets">
+    </div>
+   </article>
+  </section>
+ </main>
+ <script>
+  // Keep DOM lookups inside this page. The demo never opens a network connection.
+const $ = s => document.querySelector(s)
+
+// The three buttons and sections share the same order. Hide inactive sections without losing edits.
+document.querySelectorAll('nav button').forEach((b, i) =>
+    // Keep a reference to the device being edited even if its display rank changes.
+    b.onclick = () => {
+        document.querySelectorAll('section').forEach((x, j) => x.hidden = i !== j);
+        document.querySelectorAll('nav button').forEach((x, j) => x.classList.toggle('active', i === j))
+    })
+
+// Convert a synthetic counter into whole bytes. The demo assumes powers of 1024. Reject rates and unsafe integers.
+function parseUsage(s) {
+    let m = /^([0-9]+(?:\.[0-9]+)?)\s*([KMGT])?(?:I?B)?$/i.exec(s.trim());
+    if (!m || !/[a-z]/i.test(s)) throw Error('unit');
+    let n = Math.round(+m[1] * 1024 ** (' KMGT'.indexOf((m[2] || ' ').toUpperCase())));
+    if (!Number.isSafeInteger(n)) throw Error('range');
+    return n
+}
+
+// A decreasing counter implies a possible reset. Only the new reading is observable after the gap.
+const diff = (a, b) => ({
+    bytes: b < a ? b : b - a,
+    reset: b < a
+})
+
+// Use stable fixture IDs so sorting cannot assign a saved label to another device.
+const data = ['تلفزيون الصالة', 'كمبيوتر', 'موبايل', 'تابلت'].map((name, i) => ({
+    name,
+    n: parseUsage(['1.75G', '820M', '320M', '160M'][i]),
+    added: 0,
+    id: i
+}))
+
+// Track the reading number, display mode and device currently being edited.
+let turn = 0,
+    delta = false,
+    editing
+try {
+
+    // Load labels only. Malformed or unavailable storage should leave the example usable.
+    const saved = JSON.parse(localStorage.getItem('bytewho.demo.names') || '[]')
+
+    // Restore a pair only if both values are strings.
+    for (const d of data) {
+        const n = saved[d.id];
+        if (n && typeof n.name === 'string' && typeof n.owner === 'string') {
+            d.name = n.name;
+            d.owner = n.owner
+        }
+    }
+} catch {}
+
+// Keep edits local and retain the original device ID and counter history.
+$('#rename').onsubmit = e => {
+    e.preventDefault()
+    const name = $('#nickname').value.trim();
+    if (!name) return
+    editing.name = name;
+    editing.owner = $('#owner').value.trim()
+
+    // Persist labels only. Never copy the support form or counters into this storage key.
+    try {
+        localStorage.setItem('bytewho.demo.names', JSON.stringify(data.map(d => ({
+            name: d.name,
+            owner: d.owner || ''
+        }))))
+    } catch {
+        alert('تعذر حفظ الأسماء في المتصفح')
+    }
+    $('#editor').close();
+    render()
+}
+
+// Round at display time to avoid cumulative rounding errors.
+const format = n => n >= 2 ** 30 ? (n / 2 ** 30).toFixed(2) + ' GB' : (n / 2 ** 20).toFixed(1) + ' MB'
+
+// Redraw the summary and both breakdowns from the same snapshot.
+function render() {
+
+    // Select either the last interval or the running total for every row.
+    let value = d => delta ? d.added : d.n,
+        total = data.reduce((s, d) => s + value(d), 0)
+    $('#sum').textContent = format(total);
+    $('#moment').textContent = 'قراءة رقم ' + (turn + 1) + ' · ' + (delta ? 'الزيادة من آخر قراءة' : 'من بداية التجربة') + ' · ٤ أجهزة'
+    $('#devices').replaceChildren();
+    $('#people').replaceChildren()
+
+    // Map supports arbitrary household labels without treating them as object properties.
+    const groups = new Map()
+    for (const d of data) {
+        const person = d.owner || 'من غير اسم';
+        groups.set(person, (groups.get(person) || 0) + value(d))
+    }
+
+    // Render user text with textContent so a nickname cannot become markup.
+    for (const [person, bytes] of groups) {
+        let line = document.createElement('p');
+        line.textContent = person + ' · ' + format(bytes);
+        $('#people').append(line)
+    }
+
+    // Sort a copy so saved labels continue to refer to the fixture order.
+    for (const d of [...data].sort((a, b) => value(b) - value(a))) {
+        let box = document.createElement('div');
+        box.className = 'device'
+
+        // Only static markup belongs here. User input is assigned as plain text below.
+        box.innerHTML = '<div class="row"><button></button><bdi></bdi></div><div class="track"><div></div></div>'
+        let b = box.querySelector('button');
+        b.textContent = d.name + (d.owner ? ' · ' + d.owner : '');
+        b.style.overflowWrap = 'anywhere';
+        b.onclick = () => {
+            editing = d;
+            $('#nickname').value = d.name;
+            $('#owner').value = d.owner || '';
+            $('#editor').showModal()
+        }
+
+        // Avoid division by zero when viewing the first interval.
+        box.querySelector('bdi').textContent = format(value(d));
+        box.querySelector('.track div').style.width = (total ? 100 * value(d) / total : 0) + '%';
+        $('#devices').append(box)
+    }
+}
+
+// Advance all counters once. A simulated restart affects only the first device.
+function next(reset) {
+    turn++;
+    for (let d of data) {
+        // Track the raw meter separately from accumulated usage across resets.
+        let old = d.raw ?? d.n,
+            n = reset && !d.id ? 2 ** 20 : old + [35, 4, 7, 1][d.id] * 2 ** 20,
+            x = diff(old, n);
+        // Save the new baseline and add the observed difference exactly once.
+        d.raw = n;
+        d.added = x.bytes;
+        d.n += d.added;
+        if (x.reset) $('#notice').textContent = 'فيه فجوة في قراءة ' + d.name + ' • الإجمالي حد أدنى.'
+    }
+    render()
+}
+
+// All meter updates are user initiated. There is no background polling.
+$('#advance').onclick = () => next(false);
+$('#reset').onclick = () => next(true);
+$('#mode').onclick = () => {
+    delta = !delta;
+    $('#mode').textContent = delta ? 'عرض الإجمالي' : 'عرض الزيادة فقط';
+    render()
+};
+render()
+
+// Explain what the reported measurement permits without claiming model compatibility.
+function assess() {
+    $('#verdict').textContent = ({
+        bytes: 'مناسب لاختبار حساب الاستهلاك. الدعم الفعلي لسه محتاج تجربة.',
+        packets: 'عدد الحزم وحده ما يكفيش لحساب الجيجا.',
+        rate: 'ممكن نعرض النشاط اللحظي فقط. مفيش سجل دقيق.',
+        none: 'ممكن عرض الأجهزة فقط.'
+    })[$('[name=counter]').value]
+}
+$('[name=counter]').onchange = assess;
+assess()
+
+// Export only the requested hardware fields. This action never submits a support ticket.
+$('#profile').onsubmit = e => {
+    e.preventDefault();
+    // Mark every exported profile as untested until independently verified.
+    let obj = {
+        schema: 1,
+        status: 'untested',
+        ...Object.fromEntries(['brand', 'model', 'isp', 'version', 'menu', 'counter'].map(k => [k, e.target.elements.namedItem(k).value]))
+    };
+    let a = document.createElement('a');
+    a.download = 'router-profile.json';
+    // Create a local download and release its temporary URL once the browser has started it.
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], {
+        type: 'application/json'
+    }));
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000)
+}
+
+// Render the roadmap from fixed copy. These entries describe proposed platforms.
+for (let [a, b] of [
+        ['Windows', 'نسخة الجمهور محتاجة تثبيت مستقل واختبارات.'],
+        ['macOS وLinux', 'برنامج متابعة اختياري في الخلفية على جهاز شغال في البيت.'],
+        ['iOS وiPadOS وAndroid', 'قراءة مباشرة وقت فتح التطبيق، وربط اختياري بكمبيوتر البيت للسجل.'],
+        ['Huawei', 'اختبار توافق نسخة Android منفصل عن التطبيق الأصلي لـ HarmonyOS NEXT.'],
+        ['المتصفح', 'عرض التقارير وتجربة الواجهة. الاتصال المباشر بالراوتر غير مضمون.']
+    ]) {
+    let d = document.createElement('details');
+    d.innerHTML = '<summary>' + a + '</summary><p>' + b + '</p>';
+    $('#targets').append(d)
+}
+ </script>
+</html>
