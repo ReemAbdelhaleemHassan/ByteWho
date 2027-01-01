@@ -1,0 +1,38 @@
+# Public intake form. Request only information shared by an entire router model.
+name: Router support request
+description: Request compatibility testing without sharing network or account details.
+title: "[Router] "
+body:
+  - type: markdown
+    attributes:
+      value: "This issue is public. No screenshots, exports, network names, passwords, addresses or serial numbers."
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Internet provider
+      options: ["WE", "Orange Egypt", "Vodafone Egypt", "e& Egypt", "Other"]
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Manufacturer and model
+      placeholder: Example X1
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Hardware revision and public firmware version only
+  - type: dropdown
+    id: counter
+    attributes:
+      label: Available per-device measurement
+      options: ["Unknown", "Bytes or MB", "Packets", "Speed", "Names only"]
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: "I removed all identifying details and attachments."
+          required: true
